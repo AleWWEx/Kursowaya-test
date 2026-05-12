@@ -1,0 +1,89 @@
+================================================================================
+  ИНСТРУКЦИЯ: ЗАПУСК ПРОЕКТА ЧЕРЕЗ DOCKER (docker-compose)
+  Проект: STEEL&BLADE (Hair salon booking)
+================================================================================
+
+0) Требования
+-------------
+1) Установлен Docker Desktop (Windows)
+2) Docker Desktop запущен (статус Running)
+3) Включён Linux containers / WSL2 backend (по умолчанию в Docker Desktop)
+
+Проверка в терминале:
+  docker --version
+  docker compose version
+
+
+1) Подготовка переменных окружения (.env)
+----------------------------------------
+В корне проекта лежит файл:
+  .env
+
+Для docker-compose используются переменные PostgreSQL:
+  POSTGRES_DB
+  POSTGRES_USER
+  POSTGRES_PASSWORD
+
+Пример (можно оставить значения по умолчанию, если вас устраивает пароль):
+  POSTGRES_DB=hair_salon_db
+  POSTGRES_USER=postgres
+  POSTGRES_PASSWORD=postgres
+
+
+2) Запуск всех сервисов одной командой
+-------------------------------------
+В корне проекта (где docker-compose.yml) выполнить:
+  docker compose up -d --build
+
+После запуска будут доступны:
+  Frontend: http://localhost:8080
+  Backend:  http://localhost:8000
+  Django Admin: http://localhost:8000/admin/
+
+
+3) Миграции и демо-данные (seed)
+-------------------------------
+ВАЖНО:
+Файл docker-compose.yml запускает backend с командой:
+  python manage.py migrate && python manage.py runserver 0.0.0.0:8000
+
+То есть миграции применяются автоматически при старте контейнера backend.
+
+Демо-данные (админ/мастер/клиент) создаются отдельной командой:
+  docker compose exec backend python manage.py seed_demo_data
+
+После seed_demo_data будут учётные записи:
+  Admin:  admin_demo@example.com / AdminPass123!
+  Master: master_demo@example.com / MasterPass123!
+  Client: client_demo@example.com / ClientPass123!
+
+
+4) Полезные команды Docker
+-------------------------
+Посмотреть статусы контейнеров:
+  docker compose ps
+
+Посмотреть логи (все сервисы):
+  docker compose logs -f
+
+Логи только backend:
+  docker compose logs -f backend
+
+Остановить сервисы:
+  docker compose down
+
+Остановить и удалить данные БД (полная очистка):
+  docker compose down -v
+
+
+5) Если docker compose не стартует
+---------------------------------
+Частая ошибка на Windows:
+  failed to connect to the docker API ... dockerDesktopLinuxEngine ...
+
+Это означает, что Docker Desktop/daemon не запущен или не поднят Linux engine.
+Решение:
+  - Запустить Docker Desktop и дождаться Running
+  - Повторить: docker compose up -d --build
+
+================================================================================

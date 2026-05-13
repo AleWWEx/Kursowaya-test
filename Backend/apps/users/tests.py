@@ -1,3 +1,3 @@
 from django.test import TestCase
 
-# Create your tests here.
+# Интеграционные API-тесты курсового отчёта: apps.salon.tests (Server + БП).

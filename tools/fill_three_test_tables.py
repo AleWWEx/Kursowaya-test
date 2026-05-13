@@ -3,6 +3,11 @@
 Формирует Word-документ с 3 таблицами тестов (Server, UI, БП).
 Колонки: №; Проверка; Ожидаемый результат; Фактический результат; Статус
 
+Соответствие автотестам (количество и сценарии):
+  Server (10): Backend/apps/salon/tests/test_server_report.py
+  UI (10):     Frontend/src/courseReportUi.test.tsx
+  БП (5):      Backend/apps/salon/tests/test_bp_report.py
+
 По умолчанию: c:\\Users\\Asus\\OneDrive\\Desktop\\Структура таблицы тестов_готово.docx
 Переопределение: set OUT_DOCX=...
 """

@@ -1,5 +1,7 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -12,7 +14,7 @@ from apps.salon.permissions import (
     AidataPermission,
     AiTrainingRunPermission,
     AppointmentPermission,
-  IsAdminOrReadOnly,
+    IsAdminOrReadOnly,
     MasterSchedulePermission,
     TransactionPermission,
 )
@@ -126,7 +128,16 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             payload["client"] = actor
         if get_role_name(actor) == "master":
             payload["master"] = actor
-        appointment = serializer.save(**payload)
+        try:
+            appointment = serializer.save(**payload)
+        except DjangoValidationError as exc:
+            err = getattr(exc, "error_dict", None) or getattr(exc, "message_dict", None)
+            if err:
+                raise DRFValidationError(err) from exc
+            msgs = getattr(exc, "messages", None)
+            if msgs is not None:
+                raise DRFValidationError({"detail": list(msgs)}) from exc
+            raise DRFValidationError({"detail": [str(exc)]}) from exc
         AuditLog.objects.create(
             user=actor,
             action_type="created",
